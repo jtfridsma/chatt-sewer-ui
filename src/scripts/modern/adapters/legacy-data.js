@@ -14,13 +14,13 @@ export function createLegacyDataAdapter({ onState, onUnavailable, logger } = {})
         active = true;
         receivedState = false;
         window.addEventListener(MODERN_BRIDGE_EVENTS.state, handleState);
-        startBridgeWithRetries();
 
         timeoutId = window.setTimeout(() => {
             if (!active || receivedState) return;
             logger?.log?.('modern dashboard data was not available in time');
             onUnavailable?.(new Error('Modern dashboard data was not available in time.'));
         }, FIRST_STATE_TIMEOUT_MS);
+        startBridgeWithRetries();
     }
 
     function stop() {
@@ -72,11 +72,11 @@ export function createLegacyDataAdapter({ onState, onUnavailable, logger } = {})
     }
 
     function startBridgeWithRetries() {
-        dispatch(MODERN_BRIDGE_EVENTS.start);
         retryId = window.setInterval(() => {
             if (!active || receivedState) return;
             dispatch(MODERN_BRIDGE_EVENTS.start);
         }, REQUEST_RETRY_MS);
+        dispatch(MODERN_BRIDGE_EVENTS.start);
     }
 
     return {

@@ -344,6 +344,17 @@ test('legacy data adapter times out only while valid state is still unavailable'
         stoppedAdapter.stop();
         runPendingTimeouts(timeouts);
         assert.equal(unavailableCount, 1);
+
+        window.addEventListener(MODERN_BRIDGE_EVENTS.start, () => {
+            window.dispatchEvent(
+                new CustomEvent(MODERN_BRIDGE_EVENTS.state, { detail: { ok: true } })
+            );
+        });
+        receivingAdapter.start();
+        assert.equal(receivedCount, 2);
+        assert.equal(timeouts.size, 0);
+        assert.equal(intervals.size, 0);
+        receivingAdapter.stop();
     } finally {
         globalThis.window = originalWindow;
         globalThis.CustomEvent = originalCustomEvent;
