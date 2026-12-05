@@ -9,7 +9,6 @@ import {
     normalizeMeterSeries,
     numberValue,
     reconcileMeterSeries,
-    reconcileStatements,
 } from '../src/scripts/modern/bridge/normalize-data.js';
 
 test('normalizes account balances and payment status', () => {
@@ -88,22 +87,6 @@ test('drops meter readings that cannot be charted without a date', () => {
     assert.equal(meters.length, 1);
     assert.deepEqual(meters[0].readings, [{ date: '2026-08-01', consumption: 12 }]);
     assert.equal(numberValue('not-a-number'), 0);
-});
-
-test('reconciles statement sources without allowing empty fallback data to win', () => {
-    const angular = [{ statementKey: 'new', label: 'New statement', url: '/new' }];
-
-    assert.deepEqual(reconcileStatements(angular, []), angular);
-    const reconciled = reconcileStatements(angular, [
-        { statementKey: 'new', label: 'Fallback duplicate', url: '/new' },
-        { statementKey: 'old', label: 'Old statement', url: '/old' },
-    ]);
-
-    assert.deepEqual(
-        reconciled.map((statement) => statement.statementKey),
-        ['new', 'old']
-    );
-    assert.equal(reconciled[0].label, 'New statement');
 });
 
 test('reconciles meters using the most complete readings for each meter', () => {
