@@ -34,6 +34,10 @@ test('readable consumption values survive chart loading failure', async () => {
                         { date: '2026-07-01', consumption: 0 },
                     ],
                 },
+                {
+                    meterNumber: 'Meter 456',
+                    readings: [{ date: '2026-06-01', consumption: 42 }],
+                },
             ],
             flags: { showWaterConsumptionGraph: true },
         });
@@ -60,6 +64,25 @@ test('readable consumption values survive chart loading failure', async () => {
             table.closest('details').querySelector('summary span:not(.icon)').textContent,
             'View Readings Table'
         );
+        const canvas = root.querySelector('canvas');
+        table.closest('details').open = true;
+        root.querySelector('[data-detail-tab="summary"]').click();
+        root.querySelector('[data-meter-tab][aria-selected="true"]').click();
+        assert.equal(root.querySelector('canvas'), canvas);
+        assert.equal(table.closest('details').open, true);
+
+        root.querySelector('[data-meter-tab][aria-selected="false"]').click();
+        const otherCanvas = root.querySelector('canvas');
+        assert.notEqual(otherCanvas, canvas);
+        assert.match(root.querySelector('caption').textContent, /Meter 456/);
+        root.querySelector('[data-meter-tab][aria-selected="true"]').click();
+        assert.equal(root.querySelector('canvas'), otherCanvas);
+
+        root.querySelector('[data-detail-tab="statements"]').click();
+        assert.equal(root.querySelector('canvas'), null);
+        const statementsPanel = root.querySelector('[role="tabpanel"]');
+        root.querySelector('[data-detail-tab="statements"]').click();
+        assert.equal(root.querySelector('[role="tabpanel"]'), statementsPanel);
         view.destroy();
     } finally {
         dom.window.close();
