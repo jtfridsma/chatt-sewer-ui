@@ -366,3 +366,41 @@ function runPendingTimeouts(timeouts) {
     timeouts.clear();
     callbacks.forEach((callback) => callback());
 }
+
+test('legacy actions clone payloads into Firefox page scope and work without cloneInto', () => {
+    const originalWindow = globalThis.window;
+    const originalCustomEvent = globalThis.CustomEvent;
+    const originalCloneInto = globalThis.cloneInto;
+    const dom = new JSDOM('');
+    globalThis.window = dom.window;
+    globalThis.CustomEvent = dom.window.CustomEvent;
+    let lastClone;
+    let received;
+    window.addEventListener(MODERN_BRIDGE_EVENTS.selectAccount, (event) => {
+        received = event.detail;
+    });
+    const adapter = createLegacyDataAdapter();
+    try {
+        for (const firefox of [false, true]) {
+            globalThis.cloneInto = firefox
+                ? (value, target) => {
+                      assert.equal(target, window);
+                      lastClone = structuredClone(value);
+                      return lastClone;
+                  }
+                : undefined;
+            adapter.start();
+            adapter.selectAccount({ accountNumber: '123', accountKey: 'A' });
+            assert.deepEqual(received, { accountNumber: '123', accountKey: 'A' });
+            if (firefox) assert.equal(received, lastClone);
+            adapter.stop();
+        }
+    } finally {
+        adapter.stop();
+        window.close();
+        globalThis.window = originalWindow;
+        globalThis.CustomEvent = originalCustomEvent;
+        if (originalCloneInto === undefined) delete globalThis.cloneInto;
+        else globalThis.cloneInto = originalCloneInto;
+    }
+});

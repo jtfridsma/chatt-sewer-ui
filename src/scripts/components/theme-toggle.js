@@ -386,9 +386,9 @@ function getExtensionVersion() {
                 : typeof browser !== 'undefined'
                   ? browser.runtime
                   : null;
-        return runtime?.getManifest?.().version || '0.1.0';
+        return runtime?.getManifest?.().version || '0.1.1';
     } catch {
-        return '0.1.0';
+        return '0.1.1';
     }
 }
 

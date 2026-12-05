@@ -96,7 +96,7 @@ function sanitizeUrlAttribute(element, name, allowedProtocols) {
         const page = new URL(document.baseURI);
         const isOwnExtensionLink =
             name === 'href' &&
-            page.protocol === 'chrome-extension:' &&
+            (page.protocol === 'chrome-extension:' || page.protocol === 'moz-extension:') &&
             url.protocol === page.protocol &&
             url.host === page.host;
         if (!allowedProtocols.has(url.protocol) && !isOwnExtensionLink)

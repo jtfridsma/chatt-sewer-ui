@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Chattanooga Sewer UI Enhancer",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A cleaner, more modern interface for Chattanooga's sewer customer portal.",
   "options_ui": {
     "page": "public/demo/index.html",

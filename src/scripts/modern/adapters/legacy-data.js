@@ -89,5 +89,7 @@ export function createLegacyDataAdapter({ onState, onUnavailable, logger } = {})
 }
 
 function dispatch(name, detail = {}) {
-    window.dispatchEvent(new CustomEvent(name, { detail }));
+    // Firefox requires extension-owned objects to be cloned into the page's realm.
+    const pageDetail = typeof cloneInto === 'function' ? cloneInto(detail, window) : detail;
+    window.dispatchEvent(new CustomEvent(name, { detail: pageDetail }));
 }

@@ -22,10 +22,23 @@ async function packageExtension() {
     validateVersions(manifest, packageJson);
 
     const archiveBase = `${packageJson.name}-v${packageJson.version}`;
+    const firefoxSettings = await readJson(path.join(projectRoot, 'manifest.firefox.json'));
+    const firefoxManifest = {
+        ...manifest,
+        browser_specific_settings: firefoxSettings.browser_specific_settings,
+    };
+
+    await rm(distDir, { recursive: true, force: true });
+    await mkdir(distDir, { recursive: true });
+    await packageRuntime(manifest, archiveBase);
+    await packageRuntime(firefoxManifest, `${archiveBase}-firefox`);
+    await packageSources(`${archiveBase}-sources`);
+}
+
+async function packageRuntime(manifest, archiveBase) {
     const stagingDir = path.join(distDir, archiveBase);
     const archivePath = path.join(distDir, `${archiveBase}.zip`);
 
-    await rm(distDir, { recursive: true, force: true });
     await mkdir(stagingDir, { recursive: true });
 
     const resourcePatterns = collectManifestResourcePatterns(manifest);
@@ -33,7 +46,11 @@ async function packageExtension() {
     const resourceFiles = resolveResourcePatterns(resourcePatterns, projectFiles);
     const packagedFiles = ['manifest.json', ...resourceFiles].sort();
 
-    for (const relativePath of packagedFiles) {
+    await writeFile(
+        path.join(stagingDir, 'manifest.json'),
+        `${JSON.stringify(manifest, null, 2)}\n`
+    );
+    for (const relativePath of resourceFiles) {
         const sourcePath = path.join(projectRoot, relativePath);
         await assertRegularFile(sourcePath, `Manifest resource does not exist: ${relativePath}`);
         const destinationPath = path.join(stagingDir, relativePath);
@@ -56,6 +73,43 @@ async function packageExtension() {
 
     console.log(`[package] Created ${path.relative(projectRoot, archivePath)}`);
     console.log(`[package] Validated ${packagedFiles.length} packaged files`);
+}
+
+async function packageSources(archiveBase) {
+    // Explicit build inputs keep local recordings, credentials, and generated output out.
+    const files = [
+        'README.md',
+        'package.json',
+        'package-lock.json',
+        'manifest.json',
+        'manifest.firefox.json',
+        'build.mjs',
+        '.nvmrc',
+        '.prettierrc',
+        '.prettierignore',
+        '.gitignore',
+    ];
+    for (const directory of [
+        'src',
+        'scripts',
+        'test',
+        'docs',
+        'public/fonts',
+        'public/icons',
+        'public/favicons',
+        'public/demo',
+    ]) {
+        files.push(...(await listFiles(path.join(projectRoot, directory))));
+    }
+    const entries = {};
+    for (const file of files.sort()) {
+        entries[file] = new Uint8Array(await readFile(path.join(projectRoot, file)));
+    }
+    const archive = zipSync(entries, { level: 9 });
+    validateArchive(archive, files);
+    const archivePath = path.join(distDir, `${archiveBase}.zip`);
+    await writeFile(archivePath, archive);
+    console.log(`[package] Created ${path.relative(projectRoot, archivePath)} for source review`);
 }
 
 function collectManifestResourcePatterns(manifest) {

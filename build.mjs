@@ -14,7 +14,7 @@ const sharedConfig = {
     entryNames: '[name]',
     platform: 'browser',
     format: 'iife',
-    target: ['chrome110'],
+    target: ['chrome111', 'firefox140'],
     minify: production,
     sourcemap: production ? false : 'inline',
 };
@@ -28,7 +28,7 @@ const chartConfig = {
     entryNames: '[name]',
     platform: 'browser',
     format: 'esm',
-    target: ['chrome110'],
+    target: ['chrome111', 'firefox140'],
     minify: production,
     sourcemap: production ? false : 'inline',
 };
