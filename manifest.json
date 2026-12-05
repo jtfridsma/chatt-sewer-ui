@@ -16,6 +16,7 @@
   "content_scripts": [
     {
       "matches": [
+        "https://sewerpayments.com/chattanooga*",
         "https://www.sewerpayments.com/chattanooga*",
         "https://share.dwcorp.com/WebShare/*",
         "https://share.dwcorp.com/webshare/*"
@@ -34,7 +35,11 @@
   "web_accessible_resources": [
     {
       "resources": ["public/icons/*.png", "public/favicons/*.png", "public/fonts/*"],
-      "matches": ["https://www.sewerpayments.com/*", "https://share.dwcorp.com/*"]
+      "matches": [
+        "https://sewerpayments.com/*",
+        "https://www.sewerpayments.com/*",
+        "https://share.dwcorp.com/*"
+      ]
     },
     {
       "resources": ["public/csui-consumption-chart.js"],

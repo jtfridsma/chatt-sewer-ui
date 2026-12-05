@@ -5,7 +5,7 @@ A focused Chrome extension that transforms Chattanooga's legacy sewer payment po
 ## What it does
 
 - Injects a compiled stylesheet and bundled content script on:
-    - `https://www.sewerpayments.com/chattanooga*`
+    - `https://sewerpayments.com/chattanooga*` and `https://www.sewerpayments.com/chattanooga*`
     - `https://share.dwcorp.com/WebShare/*` and `https://share.dwcorp.com/webshare/*` (scoped to Chattanooga by `clientKey=3652`; `viewID=3` is not required)
 - Uses scoped CSS (`html.csui-theme`) to avoid leaking styles outside the target pages.
 - Keeps source in `src/` and compiled assets in `public/`.
