@@ -1,13 +1,59 @@
 const MODAL_OPEN_CLASS = 'csui-modern-modal-open';
+export const PAYMENT_CLICK_INTERVAL_MS = 1000;
 
 export function setupModernModalIntegration() {
     let observer = null;
     let syncFrame = null;
     let modalOpen = null;
+    let pendingPayment = null;
+    let paymentTimer = null;
+
+    function clearPayment() {
+        if (paymentTimer !== null) window.clearTimeout(paymentTimer);
+        paymentTimer = null;
+        if (pendingPayment) syncPaymentLabels(pendingPayment.modal);
+        pendingPayment = null;
+    }
+
+    // Capture before Angular's click handler, even if the portal swaps buttons
+    // or changes the dialog title while processing the first click.
+    function guardPaymentClick(event) {
+        if (!(event.target instanceof Element)) return;
+        const button = event.target.closest('.modal .modal-footer [ng-click]');
+        const action = button?.getAttribute('ng-click');
+        if (action !== 'payToken()' && action !== 'payNonToken()') return;
+        if (pendingPayment) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            return;
+        }
+        if (button.matches(':disabled, .disabled, [aria-disabled="true"]')) return;
+
+        // Don't set disabled on the portal's controls. Its first click handler
+        // must run normally, and only WebShare can re-enable a native control.
+        const modal = button.closest('.modal');
+        pendingPayment = { modal, action };
+        syncPaymentLabels(modal, action);
+        paymentTimer = window.setTimeout(() => {
+            paymentTimer = null;
+            sync();
+        }, PAYMENT_CLICK_INTERVAL_MS);
+    }
 
     function sync() {
         const modals = getOpenModals();
-        modals.forEach(tagModal);
+        if (pendingPayment) {
+            const { modal, action } = pendingPayment;
+            if (
+                !modals.includes(modal) ||
+                (paymentTimer === null && !isPaymentBusy(modal, action))
+            ) {
+                clearPayment();
+            }
+        }
+        modals.forEach((modal) => {
+            tagModal(modal, pendingPayment?.modal === modal ? pendingPayment.action : null);
+        });
         const nextOpen = modals.length > 0;
         if (nextOpen !== modalOpen) {
             modalOpen = nextOpen;
@@ -23,19 +69,30 @@ export function setupModernModalIntegration() {
         });
     }
 
+    document.addEventListener('click', guardPaymentClick, true);
     observer = new MutationObserver(scheduleSync);
     observer.observe(document.body, {
         childList: true,
         subtree: true,
         attributes: true,
-        attributeFilter: ['class', 'style'],
+        attributeFilter: [
+            'class',
+            'style',
+            'hidden',
+            'disabled',
+            'aria-disabled',
+            'aria-busy',
+            'aria-invalid',
+        ],
         characterData: true,
     });
     sync();
 
     return {
         destroy() {
+            document.removeEventListener('click', guardPaymentClick, true);
             observer?.disconnect();
+            clearPayment();
             observer = null;
             if (syncFrame !== null) window.cancelAnimationFrame(syncFrame);
             syncFrame = null;
@@ -106,7 +163,7 @@ function getOpenModals() {
     });
 }
 
-function tagModal(modal) {
+function tagModal(modal, processingAction) {
     if (!modal.hasAttribute('data-csui-modern-modal')) {
         modal.setAttribute('data-csui-modern-modal', 'true');
     }
@@ -125,10 +182,10 @@ function tagModal(modal) {
         title.setAttribute('data-csui-modal-icon', getModalIcon(kind));
     }
 
-    if (kind === 'payment') enhancePaymentModal(modal);
+    if (kind === 'payment') enhancePaymentModal(modal, processingAction);
 }
 
-function enhancePaymentModal(modal) {
+function enhancePaymentModal(modal, processingAction) {
     const totalDue = enhancePaymentForm(modal);
 
     const footer = modal.querySelector('.modal-footer');
@@ -142,17 +199,51 @@ function enhancePaymentModal(modal) {
     syncPaymentTotalDue(footer, total, totalDue, amount);
 
     const actions = ensurePaymentActionGroup(footer);
+    syncPaymentLabels(modal, processingAction);
+    reorderPaymentActions(actions);
+}
+
+function isPaymentBusy(modal, action) {
+    const visible = (selector) =>
+        Array.from(modal.querySelectorAll(selector)).some((element) => {
+            if (element.closest('[hidden], .ng-hide')) return false;
+            const style = window.getComputedStyle(element);
+            return style.display !== 'none' && style.visibility !== 'hidden';
+        });
+    // A visible validation error can leave a spinner or disabled button behind.
+    // Release our guard, but never infer a transaction result from these hints.
+    if (visible('.alert-danger, .has-error, .text-danger:not(:empty), [aria-invalid="true"]'))
+        return false;
+    const button = modal.querySelector(`.modal-footer [ng-click='${action}']`);
+    return (
+        modal.matches('[aria-busy="true"]') ||
+        button?.matches(':disabled, .disabled, [aria-disabled="true"]') ||
+        visible('[aria-busy="true"], [us-spinner] .spinner, [us-spinner] [role="progressbar"]')
+    );
+}
+
+function syncPaymentLabels(modal, processingAction) {
     const labels = [
         ['payToken()', 'Pay with stored method'],
         ['payNonToken()', 'Pay with new method'],
         ['forgetToken()', 'Forget stored method'],
     ];
     labels.forEach(([action, label]) => {
-        const button = actions?.querySelector(`.btn[ng-click='${action}']`);
-        if (button) setAttributeIfChanged(button, 'data-csui-payment-label', label);
+        const button = modal.querySelector(`.modal-footer .btn[ng-click='${action}']`);
+        if (!button) return;
+        const processing = action === processingAction;
+        setAttributeIfChanged(
+            button,
+            'data-csui-payment-label',
+            processing ? 'Processing…' : label
+        );
+        button.toggleAttribute(
+            'data-csui-payment-locked',
+            !!processingAction && action !== 'forgetToken()'
+        );
     });
-
-    reorderPaymentActions(actions);
+    const status = modal.querySelector('.csui-payment-status');
+    if (status) setTextIfChanged(status, processingAction ? 'Processing…' : '');
 }
 
 function enhancePaymentForm(modal) {
@@ -323,6 +414,10 @@ function ensurePaymentActionGroup(footer) {
         actions = document.createElement('div');
         actions.className = 'csui-payment-actions';
         actions.setAttribute('data-csui-generated', 'payment-actions');
+        const status = document.createElement('span');
+        status.className = 'csui-payment-status';
+        status.setAttribute('role', 'status');
+        actions.append(status);
         footer.append(actions);
         buttons.forEach((button) => actions.append(button));
     }

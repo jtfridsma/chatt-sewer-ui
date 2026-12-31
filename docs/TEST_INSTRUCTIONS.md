@@ -1,6 +1,6 @@
 # Browser store reviewer instructions
 
-Last updated: December 5, 2026. Prepared for extension version 0.1.1.
+Last updated: December 31, 2026. Prepared for extension version 0.1.1.
 
 ## Maintainer: prepare each submission
 
@@ -130,7 +130,9 @@ Execute write tests only in a provider-approved test environment explicitly desi
    disabled while unconfirmed. Detected failures show an error instead of claiming success.
 7. Where available, open Pay Now, Update Profile, and Change Password, then cancel or close without
    submitting. Expect the portal's own dialogs with enhanced styling. Check keyboard navigation and
-   that closing a dialog restores access to the dashboard.
+   that closing a dialog restores access to the dashboard. Look for “Pay with stored method”
+   and “Pay with new method” where available. Leave the payment buttons untouched. Offline
+   tests cover rapid clicks, the temporary “Processing…” label and recovery after errors.
 8. Toggle enhancements off and on, including while a modal is open. Expect the original interface
    when off. An existing payment row retains its original due snapshot across toggles; editing the
    payment amount must not redefine the displayed amount due. Test amount editing only where the

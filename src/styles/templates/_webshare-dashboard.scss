@@ -607,6 +607,19 @@ html[data-csui-enabled].csui-theme.csui-webshare.csui-webshare-dashboard.csui-mo
             font-size: 0;
         }
 
+        .modal-footer > .csui-payment-actions .btn[data-csui-payment-locked] {
+            opacity: 0.55;
+            cursor: wait;
+        }
+
+        .csui-payment-status {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
+
         .modal-footer > .csui-payment-actions .btn[data-csui-payment-label]::after {
             content: attr(data-csui-payment-label);
             font-size: 0.78rem;

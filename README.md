@@ -20,6 +20,8 @@ After a paperless-billing or automatic-payment change, “Not confirmed” means
 
 Missing or invalid balances display “Unavailable” rather than zero. Check the original dashboard before making a payment when the extension cannot read your balance.
 
+The enhanced dashboard filters double-clicks on Pay Now. Choosing a payment method shows “Processing…” on that button and blocks both payment choices for one second. The guard stays active while the dialog signals that it’s busy and clears when those signals stop, a recognized error appears, or you close the dialog. The portal controls whether its own buttons are enabled. “Processing…” acknowledges your click and does not confirm a charge. If the outcome is unclear, check your payment history before trying again.
+
 ### Synthetic dashboard demo
 
 No sewer account is needed to explore the bundled demo. After installing or reloading the extension, open `chrome://extensions`, select **Chattanooga Sewer UI Enhancer → Details → Extension options**. The demo opens in a tab and is available to everyone, not just reviewers.
