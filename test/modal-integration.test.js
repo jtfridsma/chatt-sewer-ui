@@ -66,6 +66,44 @@ const buttons = `
     <button type="button" class="btn" ng-click="forgetToken()">Forget</button>
 `;
 
+test('keeps the automatic payment prompt separate from payment methods and restores its answer', async () => {
+    const window = await createModalWindow(`
+        <button class="btn btn-warning" ng-click="cancel()">Cancel</button>
+        <button class="btn btn-primary" ng-click="next()">Next</button>
+    `);
+    const { document, modalIntegration } = window;
+    try {
+        const modal = document.querySelector('.modal');
+        modal.querySelector('.modal-title').textContent = 'Set Accounts to Use Payment';
+        const footer = modal.querySelector('.modal-footer');
+        const next = footer.querySelector('.btn-primary');
+        const form = modal.querySelector('form');
+        for (const answer of ['No', '<b class="ng-binding">Yes</b>']) {
+            form.innerHTML = `<p>Use this payment source for all accounts?
+                <input type="checkbox"><span class="switchery"><small></small></span> ${answer}</p>`;
+            const input = form.querySelector('input');
+            const originalAnswer = form.querySelector('p').lastChild;
+            const integration = modalIntegration.setupModernModalIntegration();
+            assert.equal(modal.dataset.csuiModalKind, 'auto-pay');
+            assert.equal(modal.querySelector('.csui-payment-actions'), null);
+            assert.equal(next.parentElement, footer);
+            assert.equal(input.checked, false);
+            input.click();
+            await new Promise((resolve) => window.requestAnimationFrame(resolve));
+            await new Promise((resolve) => window.requestAnimationFrame(resolve));
+            const wrappers = form.querySelectorAll('[data-csui-generated="auto-pay-answer"]');
+            assert.equal(wrappers.length, 1);
+            assert.equal(wrappers[0].firstChild, originalAnswer);
+            integration.destroy();
+            assert.equal(form.querySelector('p').lastChild, originalAnswer);
+            assert.equal(input.checked, true);
+            assert.equal(modal.hasAttribute('data-csui-modal-kind'), false);
+        }
+    } finally {
+        window.close();
+    }
+});
+
 function capturePaymentTimeout(window) {
     let callback;
     window.setTimeout = (fn, delay) => {

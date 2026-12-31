@@ -103,6 +103,9 @@ export function setupModernModalIntegration() {
                 modal.removeAttribute('data-csui-modal-kind');
                 modal.removeAttribute('data-csui-modal-variant');
                 modal
+                    .querySelectorAll("[data-csui-generated='auto-pay-answer']")
+                    .forEach((wrapper) => wrapper.replaceWith(...wrapper.childNodes));
+                modal
                     .querySelectorAll("[data-csui-generated='payment-amount-due']")
                     .forEach((detail) => detail.remove());
                 modal
@@ -183,6 +186,25 @@ function tagModal(modal, processingAction) {
     }
 
     if (kind === 'payment') enhancePaymentModal(modal, processingAction);
+    if (kind === 'auto-pay') wrapAutoPayAnswer(modal);
+}
+
+// Keep the portal's original text or Angular binding intact while CSS shows
+// the answer from :checked. Only wrap a standalone answer beside the switch.
+function wrapAutoPayAnswer(modal) {
+    const track = modal.querySelector('input[type="checkbox"] + .switchery');
+    let answer = track?.nextSibling;
+    while (answer && (answer.nodeType === Node.COMMENT_NODE || !answer.textContent.trim())) {
+        answer = answer.nextSibling;
+    }
+    if (!answer || answer.matches?.("[data-csui-generated='auto-pay-answer']")) return;
+    if (answer.nodeType !== Node.TEXT_NODE && !answer.matches('b, strong, span')) return;
+    if (!/^(yes|no)$/i.test(answer.textContent.trim())) return;
+
+    const wrapper = document.createElement('span');
+    wrapper.setAttribute('data-csui-generated', 'auto-pay-answer');
+    answer.before(wrapper);
+    wrapper.append(answer);
 }
 
 function enhancePaymentModal(modal, processingAction) {
@@ -467,7 +489,9 @@ function ensurePaymentActionRow(actionContainer, name) {
 }
 
 function getModalKind(title) {
-    const normalized = title.toLowerCase();
+    const normalized = title.trim().replace(/\s+/g, ' ').toLowerCase();
+    // This prompt has a Next/Cancel footer, not payment method controls.
+    if (normalized === 'set accounts to use payment') return 'auto-pay';
     if (normalized.includes('password')) return 'password';
     if (normalized.includes('profile')) return 'profile';
     if (normalized.includes('pay')) {
@@ -483,7 +507,7 @@ function getModalVariant(title) {
 function getModalIcon(kind) {
     if (kind === 'password') return 'lock';
     if (kind === 'profile') return 'account_circle';
-    if (kind === 'payment') return 'payments';
+    if (kind === 'payment' || kind === 'auto-pay') return 'payments';
     return 'edit_note';
 }
 
