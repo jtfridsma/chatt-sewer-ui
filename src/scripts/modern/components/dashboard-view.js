@@ -158,6 +158,7 @@ export function createDashboardView({ host, actions }) {
 
         const detailTab = event.target.closest('[data-detail-tab]');
         if (detailTab) {
+            if (detailTab.getAttribute('aria-selected') === 'true') return;
             selectedDetailTab = detailTab.getAttribute('data-detail-tab') || 'summary';
             if (currentState) render(currentState);
             return;
@@ -178,6 +179,7 @@ export function createDashboardView({ host, actions }) {
 
         const meterTab = event.target.closest('[data-meter-tab]');
         if (meterTab) {
+            if (meterTab.getAttribute('aria-selected') === 'true') return;
             selectedWaterMeterKey = meterTab.getAttribute('data-meter-tab') || '';
             if (currentState) render(currentState);
         }

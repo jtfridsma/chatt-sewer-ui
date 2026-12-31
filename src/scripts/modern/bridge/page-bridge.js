@@ -156,7 +156,6 @@ function installBridge() {
             () => scope.userSelections,
             () => scope.statements,
             () => scope.waterMeterData,
-            () => scope.electricMeterData,
             () => scope.waterMeters,
         ];
         const watchFlags = () => [
@@ -615,7 +614,6 @@ function buildDashboardState(scope, fallbackData) {
     const waterMeters = reconcileMeterSeries(scopeWaterMeters, fallbackWaterMeters, {
         includeFallbackMeters: scopeWaterMeters.length === 0,
     });
-    const electricMeters = normalizeMeterSeries(scope.electricMeterData);
     const expectedWaterMeterCount = scopeWaterMeters.length
         ? scopeWaterMeters.length
         : Math.max(
@@ -630,7 +628,6 @@ function buildDashboardState(scope, fallbackData) {
         selectedAccountNumber: selectedAccount?.accountNumber || '',
         statements,
         waterMeters,
-        electricMeters,
         flags: {
             showPaymentButton: scope.showPaymentButton === true,
             allowPaperlessChange: scope.allowPaperlessChange === true,
@@ -717,7 +714,6 @@ function getStateFingerprint(state) {
         add(statement?.url);
     });
     addReadings(state?.waterMeters);
-    addReadings(state?.electricMeters);
     Object.entries(state?.flags || {}).forEach(([key, value]) => {
         add(key);
         add(value);

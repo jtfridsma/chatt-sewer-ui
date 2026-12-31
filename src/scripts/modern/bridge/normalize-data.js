@@ -93,22 +93,6 @@ export function normalizeMeterSeries(rawSeries) {
         .filter((series) => series.meterNumber || series.readings.length);
 }
 
-export function reconcileStatements(angularStatements, fallbackStatements) {
-    const merged = mergeCompleteCollections(
-        [angularStatements, fallbackStatements],
-        (statement) => statement?.statementKey || statement?.url || statement?.label
-    );
-    const angularByKey = indexByKey(
-        angularStatements,
-        (statement) => statement?.statementKey || statement?.url || statement?.label
-    );
-
-    return merged.map((statement) => {
-        const key = statement?.statementKey || statement?.url || statement?.label;
-        return angularByKey.get(String(key || '')) || statement;
-    });
-}
-
 export function reconcileMeterSeries(
     angularMeters,
     fallbackMeters,

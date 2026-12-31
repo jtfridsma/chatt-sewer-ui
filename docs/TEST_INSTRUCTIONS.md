@@ -1,12 +1,12 @@
-# Chrome Web Store reviewer instructions
+# Browser store reviewer instructions
 
-Last updated: September 16, 2026. Prepared for extension version 0.1.0.
+Last updated: December 31, 2026. Prepared for extension version 0.1.1.
 
 ## Maintainer: prepare each submission
 
-This file is the maintained source for the Chrome Web Store Developer Dashboard's **Test
-instructions** field. Copy the reviewer section below into that field after updating the access
-status. This file is not included in the runtime ZIP by the current packaging script, and putting
+This file is the maintained source for Chrome, Edge, and Firefox store reviewer notes.
+Copy the reviewer section below into the target store's reviewer field after updating the access
+status. Use the matching runtime ZIP from `docs/BROWSER_PACKAGES.md`. This file is not included in the runtime ZIP by the current packaging script, and putting
 instructions in a ZIP is not a substitute for completing the dashboard field.
 
 - Verify the instructions against the exact ZIP being submitted and update the version above.
@@ -31,8 +31,8 @@ sanctioned sandbox has been arranged. A bundled synthetic demo is available thro
 
 ### Purpose and supported environment
 
-Chattanooga Sewer UI Enhancer is an independent desktop Chrome extension. It improves presentation
-on the Chattanooga landing page at https://www.sewerpayments.com/chattanooga and the Chattanooga
+Chattanooga Sewer UI Enhancer is an independent desktop Chrome, Edge, and Firefox extension. It improves presentation
+on the Chattanooga landing page at https://sewerpayments.com/chattanooga/ (also with www) and the Chattanooga
 tenant of https://share.dwcorp.com/WebShare/ (also matching lowercase /webshare/).
 
 The WebShare URL must contain clientKey=3652. viewID=3 is customary but is not required by the
@@ -66,8 +66,9 @@ interactive exploration; the video does not provide authenticated access or veri
 
 ### Synthetic dashboard — no login or local account needed
 
-1. Open chrome://extensions, find Chattanooga Sewer UI Enhancer, choose Details, then Extension
-   options. The clearly labelled synthetic demo opens in its own tab. If Extension options is
+1. In Chrome, open chrome://extensions, find Chattanooga Sewer UI Enhancer, choose Details, then Extension
+   options. In Edge, use edge://extensions. In Firefox, open about:addons and open the extension’s
+   Preferences/Options page. The clearly labelled synthetic demo opens in its own tab. If Extension options is
    missing after a development update, reload the installed extension first.
 2. Explore the three invented accounts. Two have distinct synthetic meters and readings; the
    inactive account has empty statements, messages, and consumption history.
@@ -129,7 +130,9 @@ Execute write tests only in a provider-approved test environment explicitly desi
    disabled while unconfirmed. Detected failures show an error instead of claiming success.
 7. Where available, open Pay Now, Update Profile, and Change Password, then cancel or close without
    submitting. Expect the portal's own dialogs with enhanced styling. Check keyboard navigation and
-   that closing a dialog restores access to the dashboard.
+   that closing a dialog restores access to the dashboard. Look for “Pay with stored method”
+   and “Pay with new method” where available. Leave the payment buttons untouched. Offline
+   tests cover rapid clicks, the temporary “Processing…” label and recovery after errors.
 8. Toggle enhancements off and on, including while a modal is open. Expect the original interface
    when off. An existing payment row retains its original due snapshot across toggles; editing the
    payment amount must not redefine the displayed amount due. Test amount editing only where the

@@ -1,11 +1,11 @@
 # Chatt Sewer UI
 
-A focused Chrome extension that transforms Chattanooga's legacy sewer payment portals into a clearer, more accessible experience—with a modern account dashboard, streamlined payment workflows, and enhancements that can be disabled at any time.
+A focused browser extension for desktop Chrome, Edge, and Firefox that transforms Chattanooga's legacy sewer payment portals into a clearer, more accessible experience—with a modern account dashboard, streamlined payment workflows, and enhancements that can be disabled at any time.
 
 ## What it does
 
 - Injects a compiled stylesheet and bundled content script on:
-    - `https://www.sewerpayments.com/chattanooga*`
+    - `https://sewerpayments.com/chattanooga*` and `https://www.sewerpayments.com/chattanooga*`
     - `https://share.dwcorp.com/WebShare/*` and `https://share.dwcorp.com/webshare/*` (scoped to Chattanooga by `clientKey=3652`; `viewID=3` is not required)
 - Uses scoped CSS (`html.csui-theme`) to avoid leaking styles outside the target pages.
 - Keeps source in `src/` and compiled assets in `public/`.
@@ -20,6 +20,8 @@ After a paperless-billing or automatic-payment change, “Not confirmed” means
 
 Missing or invalid balances display “Unavailable” rather than zero. Check the original dashboard before making a payment when the extension cannot read your balance.
 
+The enhanced dashboard filters double-clicks on Pay Now. Choosing a payment method shows “Processing…” on that button and blocks both payment choices for one second. The guard stays active while the dialog signals that it’s busy and clears when those signals stop, a recognized error appears, or you close the dialog. The portal controls whether its own buttons are enabled. “Processing…” acknowledges your click and does not confirm a charge. If the outcome is unclear, check your payment history before trying again.
+
 ### Synthetic dashboard demo
 
 No sewer account is needed to explore the bundled demo. After installing or reloading the extension, open `chrome://extensions`, select **Chattanooga Sewer UI Enhancer → Details → Extension options**. The demo opens in a tab and is available to everyone, not just reviewers.
@@ -30,16 +32,16 @@ Payment, profile, password, and sign-out controls open labelled simulations, not
 
 Maintain the synthetic fixtures in `src/scripts/demo.js` and the page assets in `public/demo/`. The build generates `public/demo.js`; packaging includes the demo assets as private extension pages without adding host or API permissions.
 
-## Quick start (Chrome / Chromium)
+## Quick start (Chrome / Edge)
 
 1. Install dependencies: `npm install`
 2. Build once: `npm run build`  
    Or watch during development: `npm run dev` (parallel CSS + JS watch)
 3. Load the extension:
 
-- Open `chrome://extensions`
+- Open `chrome://extensions` (Chrome) or `edge://extensions` (Edge)
 - Enable “Developer mode”
-- Click “Load unpacked” and select this repository folder
+- Click “Load unpacked” and select this repository folder (or the Chromium staging directory from `npm run package`)
 
 4. Visit a supported page and refresh to see the new styles.
 
@@ -144,8 +146,10 @@ The release preparation skill reads that version's assets and captions, includes
 
 ### Creating the archive
 
-Run `npm run package` to create a distributable extension archive. The command runs formatting and tests through the production build, clears `dist/`, verifies that `manifest.json` and `package.json` versions match, validates every manifest resource, copies only the manifest and referenced runtime files into a clean staging directory, and writes `dist/chatt-sewer-ui-v<VERSION>.zip`.
+Run `npm run package` to create browser-specific extension archives and a matching source archive. The command runs formatting and tests through the production build, clears `dist/`, verifies that `manifest.json` and `package.json` versions match, validates every manifest resource, copies only the manifest and referenced runtime files into a clean staging directory, and writes `dist/chatt-sewer-ui-v<VERSION>.zip` for Chrome/Edge, `dist/chatt-sewer-ui-v<VERSION>-firefox.zip` for Firefox, and `dist/chatt-sewer-ui-v<VERSION>-sources.zip` for Mozilla source review.
 
-The ZIP contains `manifest.json` at its root and can be submitted or shared without the source tree, development dependencies, or stale unreferenced build output.
+Each runtime ZIP contains `manifest.json` at its root and can be submitted or shared without the source tree, development dependencies, or stale unreferenced build output.
 
-Maintain [reviewer test instructions](docs/TEST_INSTRUCTIONS.md) alongside each release. Before submission, update the access arrangement and copy the reviewer section into the Chrome Web Store Test instructions field. Keep credentials out of the repository. The instructions document is not included in the runtime ZIP; authenticated reviewer access must be arranged separately.
+For Firefox 140+, load the generated Firefox staging manifest as a temporary add-on through `about:debugging#/runtime/this-firefox`. Normal distribution requires Mozilla signing. See [browser packaging and reproducible-build instructions](docs/BROWSER_PACKAGES.md) for browser metadata, data declarations, and source submission.
+
+Maintain [reviewer test instructions](docs/TEST_INSTRUCTIONS.md) alongside each release. Before submission, update the access arrangement and copy the reviewer section into the target store’s reviewer-notes field. Keep credentials out of the repository. The instructions document is not included in the runtime ZIP; authenticated reviewer access must be arranged separately.

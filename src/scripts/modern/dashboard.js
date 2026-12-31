@@ -2,7 +2,7 @@ import { createLegacyActions } from './adapters/legacy-actions.js';
 import { createLegacyDataAdapter } from './adapters/legacy-data.js';
 import { getDefaultAccount } from './account-selection.js';
 import { createDashboardView } from './components/dashboard-view.js';
-import { setupModernModalIntegration } from './modal-integration.js';
+import { PAYMENT_CLICK_INTERVAL_MS, setupModernModalIntegration } from './modal-integration.js';
 import { isThemeEnabled, subscribeToThemeToggle } from '../utilities/theme-state.js';
 
 const MODERN_ROOT_ID = 'csui-modern-dashboard';
@@ -34,6 +34,7 @@ function initializeModernDashboard() {
     let loadingRefreshId = null;
     const host = ensureModernRoot();
     const modalIntegration = setupModernModalIntegration();
+    let lastPaymentOpen = -Infinity;
     const view = createDashboardView({
         host,
         actions: {
@@ -52,6 +53,9 @@ function initializeModernDashboard() {
                 dataAdapter.performLegacyAction('set-auto-pay', { enabled });
             },
             openPayment() {
+                const now = window.performance.now();
+                if (now - lastPaymentOpen < PAYMENT_CLICK_INTERVAL_MS) return;
+                lastPaymentOpen = now;
                 try {
                     legacyActions.openPayment();
                 } catch (err) {

@@ -51,9 +51,10 @@ function applyGuestPayLabelWrap() {
     // Search likely label containers on GuestPay
     const candidates = document.querySelectorAll('#Main_AccountPanel .label, label, .label');
     for (const el of candidates) {
-        if (!el || el.querySelector(`span.${WRAP_CLASS}`)) continue;
+        if (!el) continue;
         const fullText = (el.textContent || '').replace(/\s+/g, ' ').trim();
         if (!fullText.includes(LABEL_SNIPPET)) continue;
+        if (el.querySelector(`span.${WRAP_CLASS}`)) return true;
 
         wrapFromPhrase(el, 'Enter the account number', WRAP_CLASS);
         return true;

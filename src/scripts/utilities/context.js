@@ -4,7 +4,8 @@ export function getChattContext(locationLike) {
     const url = new URL(locationLike.href ?? String(locationLike));
 
     const isSewerPaymentsChatt =
-        url.hostname === 'www.sewerpayments.com' && url.pathname.startsWith('/chattanooga');
+        (url.hostname === 'sewerpayments.com' || url.hostname === 'www.sewerpayments.com') &&
+        url.pathname.startsWith('/chattanooga');
 
     const isDwcorpWebShare =
         url.hostname === 'share.dwcorp.com' && url.pathname.toLowerCase().startsWith('/webshare');

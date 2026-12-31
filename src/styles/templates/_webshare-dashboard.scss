@@ -607,6 +607,19 @@ html[data-csui-enabled].csui-theme.csui-webshare.csui-webshare-dashboard.csui-mo
             font-size: 0;
         }
 
+        .modal-footer > .csui-payment-actions .btn[data-csui-payment-locked] {
+            opacity: 0.55;
+            cursor: wait;
+        }
+
+        .csui-payment-status {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
+
         .modal-footer > .csui-payment-actions .btn[data-csui-payment-label]::after {
             content: attr(data-csui-payment-label);
             font-size: 0.78rem;
@@ -667,6 +680,121 @@ html[data-csui-enabled].csui-theme.csui-webshare.csui-webshare-dashboard.csui-mo
         .modal-footer.form-group {
             margin: 0 !important;
             padding: 0.95rem 1.15rem !important;
+        }
+    }
+
+    .modal[data-csui-modal-kind='auto-pay'] {
+        .modal-dialog {
+            max-width: min(calc(100vw - 2rem), 38rem);
+        }
+
+        // Bootstrap clearfixes otherwise occupy empty slots in both flex rows.
+        .modal-header,
+        .modal-footer {
+            &::before,
+            &::after {
+                content: none;
+            }
+        }
+
+        :has(> input[type='checkbox'] + .switchery) {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.85rem;
+            margin: 0;
+            padding: 0;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            font-weight: 500;
+            text-transform: none;
+            text-wrap: balance;
+
+            > b {
+                font-weight: inherit;
+            }
+        }
+
+        // Switchery sets inline colors, shadows and thumb positions.
+        input[type='checkbox'] + .switchery {
+            position: relative;
+            flex: 0 0 42px;
+            height: 24px;
+            margin-right: 2.25rem;
+            border: 0;
+            border-radius: 999px;
+            background: #91a5b5 !important;
+            box-shadow: none !important;
+            transition: background 140ms ease !important;
+
+            small {
+                position: absolute;
+                top: 3px;
+                left: 3px !important;
+                width: 18px;
+                height: 18px;
+                border-radius: 50%;
+                background: var(--csui-dashboard-surface) !important;
+                box-shadow: 0 1px 2px rgba(15, 23, 42, 0.18);
+                transition: transform 140ms ease !important;
+            }
+
+            // Derive both the track and the answer from the portal checkbox.
+            &::after {
+                content: 'No';
+                position: absolute;
+                left: calc(100% + 0.55rem);
+                color: var(--csui-dashboard-backdrop);
+                font-weight: 600;
+                line-height: 24px;
+            }
+        }
+
+        [data-csui-generated='auto-pay-answer'] {
+            display: none;
+        }
+
+        input[type='checkbox']:focus-visible + .switchery {
+            outline: 2px solid var(--csui-dashboard-focus);
+            outline-offset: 3px;
+        }
+
+        input[type='checkbox']:checked + .switchery {
+            background: var(--csui-dashboard-accent) !important;
+
+            small {
+                transform: translateX(18px);
+            }
+
+            &::after {
+                content: 'Yes';
+            }
+        }
+
+        .modal-footer {
+            flex-flow: row nowrap;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.65rem;
+            margin: 0;
+            padding: 0.95rem 1.15rem !important;
+
+            .btn {
+                flex: initial;
+                height: auto !important;
+                margin: 0;
+            }
+
+            .btn-primary {
+                order: -1;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            input[type='checkbox'] + .switchery,
+            input[type='checkbox'] + .switchery small {
+                transition: none !important;
+            }
         }
     }
 
